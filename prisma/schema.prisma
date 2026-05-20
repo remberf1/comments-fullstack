@@ -51,7 +51,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   Comments      Comment[]
-
+  votes         Vote[]
   @@map("users")
 }
 
@@ -77,4 +77,20 @@ model Comment {
   parentId String?
   parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id])
   replies  Comment[] @relation("CommentReplies")
+
+  votes Vote[]
+
+}
+
+model Vote{
+  id  String @id @default(cuid())
+  value Int
+  userId String
+  commentId String
+  createAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+@@unique([userId, commentId])
 }
